@@ -1,0 +1,17 @@
+{
+  "name": "smartmd-wellness",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SMART MD Wellness — Capacitor iOS wrapper (loads live Base44 PWA)",
+  "scripts": {
+    "sync": "cap sync ios",
+    "add:ios": "cap add ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

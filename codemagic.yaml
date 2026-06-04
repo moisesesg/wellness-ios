@@ -1,0 +1,48 @@
+workflows:
+  ios-capacitor:
+    name: SMART MD Wellness iOS
+    instance_type: mac_mini_m1
+    max_build_duration: 60
+    integrations:
+      # Create in Codemagic > Teams > Integrations > App Store Connect (uses your ASC API .p8 key).
+      app_store_connect: SMARTMD_ASC_KEY
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        # MUST match the EXISTING App Store record (Apple App ID 6760337149). Confirm the exact bundle id in App Store Connect first.
+        bundle_identifier: com.smartmd.wellness
+      vars:
+        BUNDLE_ID: "com.smartmd.wellness"
+        XCODE_WORKSPACE: "ios/App/App.xcworkspace"
+        XCODE_SCHEME: "App"
+        APP_STORE_APPLE_ID: 6760337149
+      node: 20
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install npm deps
+        script: npm install
+      - name: Add + sync iOS platform
+        script: |
+          npx cap add ios || true
+          npx cap sync ios
+      - name: Set bundle id + version
+        script: |
+          # bump build number to the latest TestFlight build +1
+          cd ios/App
+          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID") + 1)) || true
+      - name: Code signing (automatic via ASC API key)
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --workspace "$XCODE_WORKSPACE" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        # set to true + add a release group once TestFlight passes; keep manual App Store submit in ASC for the first resubmission

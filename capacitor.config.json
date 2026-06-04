@@ -1,0 +1,13 @@
+{
+  "appId": "com.smartmd.wellness",
+  "appName": "SMART MD Wellness",
+  "webDir": "www",
+  "server": {
+    "url": "https://smart-md-flow.com",
+    "cleartext": false
+  },
+  "ios": {
+    "contentInset": "always",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

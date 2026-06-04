@@ -1,0 +1,7 @@
+node_modules/
+ios/App/Pods/
+build/
+*.p8
+*.mobileprovision
+*.cer
+.DS_Store
