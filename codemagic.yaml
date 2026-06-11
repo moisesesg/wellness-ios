@@ -1,4 +1,4 @@
-workflows:
+﻿workflows:
   ios-capacitor:
     name: SMART MD Wellness iOS
     instance_type: mac_mini_m1
@@ -7,7 +7,7 @@ workflows:
       groups:
         - appstore_credentials
       vars:
-        BUNDLE_ID: "com.smartmd.wellness"
+        BUNDLE_ID: "com.base69af8581c431670294305cc0.app"
         XCODE_WORKSPACE: "ios/App/App.xcworkspace"
         XCODE_SCHEME: "App"
         APP_STORE_APPLE_ID: 6760337149
@@ -60,3 +60,4 @@ workflows:
         key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
         issuer_id: $APP_STORE_CONNECT_ISSUER_ID
         submit_to_testflight: true
+

@@ -1,5 +1,5 @@
-{
-  "appId": "com.smartmd.wellness",
+﻿{
+  "appId": "com.base69af8581c431670294305cc0.app",
   "appName": "SMART MD Wellness",
   "webDir": "www",
   "server": {
@@ -11,3 +11,4 @@
     "limitsNavigationsToAppBoundDomains": false
   }
 }
+
