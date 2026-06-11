@@ -40,7 +40,12 @@ workflows:
         script: |
           cd ios/App
           LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
-          agvtool new-version -all $((LATEST + 1))
+          case "$LATEST" in (*[!0-9]*|"") LATEST=0;; esac
+          NEW=$((LATEST + 1))
+          # floor of 20: prior Base44 uploads all stamped build "1"; guarantee a higher number
+          [ "$NEW" -lt 20 ] && NEW=20
+          echo "Using build number $NEW (latest TestFlight: $LATEST)"
+          agvtool new-version -all "$NEW"
       - name: Build IPA
         script: |
           xcode-project build-ipa \
