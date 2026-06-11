@@ -3,14 +3,9 @@ workflows:
     name: SMART MD Wellness iOS
     instance_type: mac_mini_m1
     max_build_duration: 60
-    integrations:
-      # Create in Codemagic > Teams > Integrations > App Store Connect (uses your ASC API .p8 key).
-      app_store_connect: SMARTMD_ASC_KEY
     environment:
-      ios_signing:
-        distribution_type: app_store
-        # MUST match the EXISTING App Store record (Apple App ID 6760337149). Confirm the exact bundle id in App Store Connect first.
-        bundle_identifier: com.smartmd.wellness
+      groups:
+        - appstore_credentials
       vars:
         BUNDLE_ID: "com.smartmd.wellness"
         XCODE_WORKSPACE: "ios/App/App.xcworkspace"
@@ -26,13 +21,26 @@ workflows:
         script: |
           npx cap add ios || true
           npx cap sync ios
-      - name: Set bundle id + version
+      - name: Set app icon
         script: |
-          # bump build number to the latest TestFlight build +1
-          cd ios/App
-          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID") + 1)) || true
-      - name: Code signing (automatic via ASC API key)
+          ICONDIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          if [ -f icon-1024.png ] && [ -d "$ICONDIR" ]; then
+            cp icon-1024.png "$ICONDIR/AppIcon-512@2x.png" || true
+          fi
+      - name: Initialize keychain + fetch signing files
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+      - name: Use signing profiles
         script: xcode-project use-profiles
+      - name: Set build number
+        script: |
+          cd ios/App
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          agvtool new-version -all $((LATEST + 1))
       - name: Build IPA
         script: |
           xcode-project build-ipa \
@@ -43,6 +51,7 @@ workflows:
       - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
-        auth: integration
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
         submit_to_testflight: true
-        # set to true + add a release group once TestFlight passes; keep manual App Store submit in ASC for the first resubmission
